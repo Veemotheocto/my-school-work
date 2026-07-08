@@ -1,0 +1,309 @@
+import random
+import time
+import os
+from datetime import datetime
+
+# ================= 색상 =================
+GREEN = "\033[92m"
+WHITE = "\033[97m"
+RESET = "\033[0m"
+
+# ================= 화면 초기화 =================
+os.system("cls")
+
+# ================= 부팅 로그 =================
+boot_logs = [
+    "Initializing Optimizer System...",
+    "Loading TEGRA Neural Engine...",
+    "Connecting classroom database...",
+    "Analyzing classroom structure...",
+    "Boot sequence completed."
+]
+
+for log in boot_logs:
+    print(WHITE + log + RESET)
+    time.sleep(0.08)
+
+time.sleep(0.05)
+os.system("cls")
+
+# ================= 로고 =================
+print(GREEN + """
+╔══════════════════════════════════════════╗
+║              자리 배치 v2.0              ║
+╚══════════════════════════════════════════╝
+
+          Developed by imyourmarch
+
+         Powered by TEGRA Neural Engine
+
+         Copyright © 2026 imyourmarch
+            All rights reserved.
+""" + RESET)
+
+# ================= 현재 시간 =================
+current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+print(WHITE + f"""
+──────────────────────────────────────────
+
+Session Time : {current_time}
+
+[ 시스템 이용 규약 ]
+
+1. 본 시스템은 공정한 랜덤 알고리즘을 사용합니다.
+2. 친구와 멀어질 가능성이 존재합니다.
+3. 자리 변경 요청은 자동으로 무시됩니다.
+4. 떠들 가능성이 높은 학생은 자동 분석됩니다.
+5. 최고의 면학 분위기 조성을 위해 인공지능이 사용되었습니다.
+6. 결과에 대한 모든 책임은 운에 있습니다.
+
+──────────────────────────────────────────
+
+Press ENTER to continue.
+""" + RESET)
+
+input()
+
+# ================= 게이지 함수 =================
+def loading_message(message):
+    os.system("cls")
+
+    print(WHITE + "\n" * 5)
+    print("=" * 60)
+    print(message.center(60))
+    print("=" * 60)
+    print()
+
+    progress = 0
+
+    while progress < 100:
+        progress += random.randint(1, 6)
+
+        if progress > 100:
+            progress = 100
+
+        filled = progress // 3
+        empty = 33 - filled
+
+        bar = "█" * filled + "." * empty
+
+        print(f"[{bar}] {progress:3d}%", end="\r")
+
+        time.sleep(random.uniform(0.08, 0.22))
+
+    print()
+    time.sleep(0.6)
+
+# ================= 학생 입력 =================
+os.system("cls")
+
+students = input(
+    WHITE + "학생 이름 31명을 쉼표(,)로 구분해서 입력하세요: " + RESET
+).split(",")
+
+students = [s.strip() for s in students]
+
+if len(students) != 31:
+    print("오류: 학생은 정확히 31명이어야 합니다.")
+    input("\n엔터를 누르면 프로그램이 종료됩니다.")
+    raise SystemExit
+
+# ================= 앞자리 학생 입력 =================
+priority_input = input(
+    WHITE + "1~2번째 줄(앞자리)에 앉힐 학생 입력 (없으면 엔터): " + RESET
+).strip()
+
+if priority_input == "":
+    priority_students = []
+else:
+    priority_students = [s.strip() for s in priority_input.split(",")]
+
+# ================= 검증 =================
+for student in priority_students:
+    if student not in students:
+        print(f"오류: {student} 학생이 전체 명단에 없습니다.")
+        input("\n엔터를 누르면 프로그램이 종료됩니다.")
+        raise SystemExit
+
+if len(set(priority_students)) != len(priority_students):
+    print("오류: 중복된 이름이 있습니다.")
+    input("\n엔터를 누르면 프로그램이 종료됩니다.")
+    raise SystemExit
+
+# ================= 재추첨 루프 =================
+while True:
+
+    remaining_students = [
+        s for s in students if s not in priority_students
+    ]
+
+    random.shuffle(priority_students)
+    random.shuffle(remaining_students)
+
+    # ================= 자리 구조 =================
+    seat_map = {
+        "운동장": [None] * 10,
+        "칠판": [None] * 11,
+        "복도": [None] * 10
+    }
+
+    # ================= 앞 1~2줄 자리 =================
+    priority_positions = []
+
+    # 운동장
+    for i in range(4):
+        priority_positions.append(("운동장", i))
+
+    # 칠판
+    for i in range(5):
+        priority_positions.append(("칠판", i))
+
+    # 복도
+    for i in range(4):
+        priority_positions.append(("복도", i))
+
+    random.shuffle(priority_positions)
+
+    # ================= 우선 학생 배치 =================
+    for student in priority_students:
+        section, pos = priority_positions.pop()
+        seat_map[section][pos] = student
+
+    # ================= 남은 앞자리 채우기 =================
+    while priority_positions:
+        student = remaining_students.pop()
+        section, pos = priority_positions.pop()
+        seat_map[section][pos] = student
+
+    # ================= 나머지 자리 채우기 =================
+    for section in seat_map:
+        for i in range(len(seat_map[section])):
+            if seat_map[section][i] is None:
+                seat_map[section][i] = remaining_students.pop()
+
+    # ================= 로딩 =================
+    messages = [
+        "교실 좌표 분석 중...",
+        "떠들 확률 계산 중...",
+        "몰래 숙제할 확률 계산 중...",
+        "집중도 최적화 중...",
+        "최종 자리 확정 중..."
+    ]
+
+    for msg in messages:
+        loading_message(msg)
+
+    os.system("cls")
+
+    # ================= 결과 출력 =================
+    print(WHITE + "\n============= 랜덤 자리 배치 결과 =============\n" + RESET)
+
+    print(f"{'운동장':^28} {'[ 교 탁 / 칠 판 ]':^35} {'복도':^28}")
+    print("=" * 105)
+
+    max_rows = 5
+
+    for row in range(max_rows):
+
+        line = ""
+
+        # ================= 운동장 =================
+        i = row * 2
+
+        if i < len(seat_map["운동장"]):
+
+            left = seat_map["운동장"][i]
+            right = seat_map["운동장"][i + 1]
+
+            line += f"| {left:^10} | {right:^10} |"
+
+        else:
+            line += " " * 28
+
+        line += "   "
+
+        # ================= 칠판 =================
+        if row == 0:
+
+            a = seat_map["칠판"][0]
+            b = seat_map["칠판"][1]
+            c = seat_map["칠판"][2]
+
+            line += (
+                f"    | {a:^8} | {b:^8} | {c:^8} |    "
+            )
+
+        else:
+
+            idx = 3 + (row - 1) * 2
+
+            if idx + 1 < len(seat_map["칠판"]):
+
+                left = seat_map["칠판"][idx]
+                right = seat_map["칠판"][idx + 1]
+
+                line += (
+                    f"      | {left:^10} | {right:^10} |      "
+                )
+
+            else:
+                line += " " * 35
+
+        line += "   "
+
+        # ================= 복도 =================
+        if i < len(seat_map["복도"]):
+
+            left = seat_map["복도"][i]
+            right = seat_map["복도"][i + 1]
+
+            line += f"| {left:^10} | {right:^10} |"
+
+        else:
+            line += " " * 28
+
+        print(line)
+
+    print("=" * 105)
+
+    # ================= AI 분석 =================
+    concentration = random.randint(65, 98)
+    noise = random.randint(3, 35)
+
+    print(WHITE + f"""
+
+[ AI 분석 결과 ]
+
+집중도 예상치 : {concentration}%
+수업 방해 확률 : {noise}%
+
+TEGRA AI가 최고의 위치로 배치했어요.
+
+""" + RESET)
+
+    # ================= 재추첨 =================
+    retry = input(
+        WHITE + "다시 배치하시겠습니까? (Y/N): " + RESET
+    ).lower()
+
+    if retry != "y":
+        break
+
+# ================= 종료 =================
+os.system("cls")
+
+shutdown_logs = [
+    "Saving classroom session...",
+    "Disconnecting TEGRA Neural Engine...",
+    "Shutting down Optimizer System..."
+]
+
+for log in shutdown_logs:
+    print(RED + log + RESET)
+    time.sleep(0.2)
+
+print(WHITE + "\nSystem terminated." + RESET)
+
+time.sleep(0.8)
+
